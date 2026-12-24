@@ -3,7 +3,8 @@ export const SPREADSHEET_URL = `https://docs.google.com/spreadsheets/d/${SPREADS
 
 // Reemplazá este valor con tu OAuth Client ID público (*.apps.googleusercontent.com)
 // si querés que quede fijo en todos tus dispositivos sin pegarlo manualmente.
-export const DEFAULT_GOOGLE_CLIENT_ID = 'YOUR_CLIENT_ID.apps.googleusercontent.com';
+export const DEFAULT_GOOGLE_CLIENT_ID =
+  '141254943004-jqd7t1ppfh3voh51ea2ultrbh54tnf9h.apps.googleusercontent.com';
 
 export const AUTHORIZED_ORIGIN = 'https://matiassanso.github.io';
 
