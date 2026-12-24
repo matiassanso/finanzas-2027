@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192" role="img" aria-label="Finanzas 2027">
+  <rect width="192" height="192" rx="40" fill="#0f766e"/>
+  <rect x="28" y="28" width="136" height="136" rx="22" fill="none" stroke="#f6f5f0" stroke-width="6" stroke-opacity="0.22"/>
+  <path d="M54 128V98a6 6 0 0 1 6-6h14a6 6 0 0 1 6 6v30a6 6 0 0 1-6 6H60a6 6 0 0 1-6-6Z" fill="#f6f5f0" fill-opacity="0.88"/>
+  <path d="M90 128V76a6 6 0 0 1 6-6h14a6 6 0 0 1 6 6v52a6 6 0 0 1-6 6H96a6 6 0 0 1-6-6Z" fill="#f6f5f0"/>
+  <path d="M126 128V58a6 6 0 0 1 6-6h8a6 6 0 0 1 6 6v70a6 6 0 0 1-6 6h-8a6 6 0 0 1-6-6Z" fill="#99f6e4"/>
+  <path d="M52 78l28-18 22 14 36-26" fill="none" stroke="#99f6e4" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

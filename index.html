@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Finanzas 2027 — Carga rápida</title>
+    <meta
+      name="description"
+      content="Aplicación web mobile-first conectada de forma privada a tu planilla FINANZAS 2027 en Google Sheets mediante OAuth 2.0."
+    />
+    <meta name="theme-color" content="#0f766e" />
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+  </head>
+  <body>
+    <header class="app-header">
+      <div class="header-inner">
+        <div class="brand">
+          <img src="./icon.svg" alt="" class="brand-mark" width="36" height="36" />
+          <div class="brand-text">
+            <h1 class="brand-title">Finanzas 2027</h1>
+            <p class="brand-subtitle">
+              <a
+                id="header-sheet-link"
+                href="https://docs.google.com/spreadsheets/d/1HEjc_YyXkRX1hoVCCNaQ47tA7IPIr-1WNnGZ9LCHOPE/edit"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="sheet-link"
+              >
+                Abrir planilla ↗
+              </a>
+            </p>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <label for="month-select" class="visually-hidden">Mes activo</label>
+          <select id="month-select" class="month-select" hidden></select>
+
+          <button
+            type="button"
+            id="btn-sync"
+            class="icon-btn"
+            hidden
+            title="Actualizar datos desde Google Sheets"
+          >
+            <svg id="sync-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" />
+              <path d="M3 21v-5h5" />
+              <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" />
+              <path d="M21 3v5h-5" />
+            </svg>
+            <span class="btn-label">Actualizar</span>
+          </button>
+
+          <button
+            type="button"
+            id="btn-settings"
+            class="icon-btn"
+            title="Configurar Google OAuth Client ID"
+            aria-label="Configuración"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3" />
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.66 0-1.25.4-1.51 1z" />
+            </svg>
+            <span class="btn-label">Ajustes</span>
+          </button>
+
+          <button type="button" id="btn-signout" class="icon-btn" hidden title="Cerrar sesión de Google">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+              <polyline points="16 17 21 12 16 7" />
+              <line x1="21" y1="12" x2="9" y2="12" />
+            </svg>
+            <span class="btn-label">Salir</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-container">
+      <div id="alert-banner" class="alert-banner" role="alert" hidden>
+        <p id="alert-banner-text" class="alert-banner-text"></p>
+        <div class="alert-banner-actions">
+          <button type="button" id="alert-reauth-btn" class="gsi-material-button" hidden>
+            <svg version="1.1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" aria-hidden="true">
+              <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" />
+              <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z" />
+              <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z" />
+              <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l7.98 6.19C6.51 42.62 14.62 48 24 48z" />
+            </svg>
+            <span>Reconectar</span>
+          </button>
+          <button type="button" id="alert-dismiss-btn" class="btn-dismiss">Cerrar</button>
+        </div>
+      </div>
+
+      <!-- Panel sin autenticar: cero datos simulados -->
+      <section id="auth-panel" class="auth-panel" aria-labelledby="auth-heading">
+        <p class="auth-kicker">Conexión privada · Google Sheets API</p>
+        <h2 id="auth-heading" class="auth-heading">Conectá tu planilla FINANZAS 2027.</h2>
+        <p class="auth-copy">
+          Esta página corre 100% en tu navegador y lee o guarda movimientos directamente en tu hoja
+          de Google con tu cuenta. Nadie más puede ver tus números y el token de sesión vive solo
+          en memoria mientras la pestaña está abierta.
+        </p>
+
+        <ul class="auth-facts">
+          <li>
+            <span class="fact-dot" aria-hidden="true"></span>
+            <span>Respeta tus fórmulas: escribe únicamente en columnas <code>A:G</code> dentro de filas <code>3–50</code>.</span>
+          </li>
+          <li>
+            <span class="fact-dot" aria-hidden="true"></span>
+            <span>Trae categorías, medios de pago y gastos fijos desde la pestaña <code>CONFIG</code>.</span>
+          </li>
+          <li>
+            <span class="fact-dot" aria-hidden="true"></span>
+            <span>Pide confirmación antes de cada escritura en <code>ENERO–DICIEMBRE 2027</code> o <code>CUOTAS 2027</code>.</span>
+          </li>
+        </ul>
+
+        <div class="auth-cta-row">
+          <button type="button" id="btn-signin" class="gsi-material-button">
+            <svg version="1.1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" aria-hidden="true">
+              <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" />
+              <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z" />
+              <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z" />
+              <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l7.98 6.19C6.51 42.62 14.62 48 24 48z" />
+            </svg>
+            <span>Iniciar sesión con Google</span>
+          </button>
+        </div>
+
+        <details id="auth-config-details" class="auth-config-details">
+          <summary>
+            <span>Configuración de OAuth Client ID (una sola vez)</span>
+            <span id="auth-config-badge" class="auth-config-badge">Pendiente</span>
+          </summary>
+          <div class="auth-config-body">
+            <p>
+              Pegá tu <strong>OAuth Client ID público</strong> de Google Cloud Console (termina en
+              <code>.apps.googleusercontent.com</code>). No es un secreto ni se necesita client secret.
+              Asegurate de autorizar este origen en <em>Authorized JavaScript origins</em>:
+            </p>
+            <div class="origin-copy-row">
+              <code class="origin-code">https://matiassanso.github.io</code>
+              <button type="button" id="btn-copy-origin-inline" class="btn-small">Copiar</button>
+            </div>
+            <form id="inline-client-id-form" novalidate>
+              <div class="field">
+                <label for="inline-client-id">Google OAuth Client ID</label>
+                <span id="inline-client-id-hint" class="field-hint">
+                  Ejemplo: 1234567890-abc.apps.googleusercontent.com
+                </span>
+                <input
+                  type="text"
+                  id="inline-client-id"
+                  name="clientId"
+                  required
+                  autocomplete="off"
+                  spellcheck="false"
+                  placeholder="1234567890-abc.apps.googleusercontent.com"
+                  aria-describedby="inline-client-id-hint"
+                  data-error="inline-client-id-error"
+                />
+                <div id="inline-client-id-error" class="error-msg">
+                  <span role="img" aria-label="Error">⚠</span> Ingresá un Client ID válido terminado en .apps.googleusercontent.com.
+                </div>
+              </div>
+              <div class="form-actions">
+                <button type="submit" class="btn-secondary">Guardar Client ID</button>
+              </div>
+            </form>
+          </div>
+        </details>
+      </section>
+
+      <!-- Panel autenticado -->
+      <div id="app-panel" hidden>
+        <section class="kpi-strip" aria-label="Resumen del mes">
+          <article class="kpi-card is-saldo">
+            <p class="kpi-label">Saldo Real Actual</p>
+            <p id="kpi-saldo-real" class="kpi-value">—</p>
+          </article>
+          <article class="kpi-card is-tarjeta">
+            <p class="kpi-label">Deuda Tarjeta</p>
+            <p id="kpi-deuda-tarjeta" class="kpi-value">—</p>
+          </article>
+          <article class="kpi-card is-otros">
+            <p class="kpi-label">Deuda Otros</p>
+            <p id="kpi-deuda-otros" class="kpi-value">—</p>
+          </article>
+        </section>
+
+        <div class="month-meta-bar">
+          <div class="month-totals">
+            <span>Ingresos: <strong id="meta-ingresos">—</strong></span>
+            <span>Gasto Caja: <strong id="meta-caja">—</strong></span>
+            <span>Tarjeta mes: <strong id="meta-tarjeta">—</strong></span>
+          </div>
+          <span id="capacity-pill" class="capacity-pill" title="Filas ocupadas dentro del rango con fórmulas (filas 3 a 50)">
+            — / 48 filas
+          </span>
+        </div>
+
+        <nav class="section-nav" aria-label="Secciones">
+          <button type="button" class="section-btn" data-view="carga" aria-current="page">
+            Carga rápida
+          </button>
+          <button type="button" class="section-btn" data-view="movimientos">
+            Movimientos
+          </button>
+          <button type="button" class="section-btn" data-view="cuotas">
+            Cuotas 2027
+          </button>
+        </nav>
+
+        <!-- Vista 1: Carga rápida -->
+        <section id="view-carga" aria-labelledby="carga-heading">
+          <div class="panel-card">
+            <div class="section-head">
+              <h2 id="carga-heading" class="section-title">Nuevo movimiento</h2>
+              <p id="target-row-hint" class="section-hint">Se guardará en la próxima fila libre (A:G)</p>
+            </div>
+
+            <form id="movement-form" novalidate>
+              <fieldset class="type-selector">
+                <legend>Tipo de movimiento</legend>
+                <div class="type-options">
+                  <div class="type-option" data-type="gasto_caja">
+                    <input type="radio" id="type-caja" name="tipo" value="gasto_caja" checked />
+                    <label for="type-caja">Gasto Caja</label>
+                  </div>
+                  <div class="type-option" data-type="gasto_tarjeta">
+                    <input type="radio" id="type-tarjeta" name="tipo" value="gasto_tarjeta" />
+                    <label for="type-tarjeta">Gasto Tarjeta</label>
+                  </div>
+                  <div class="type-option" data-type="ingreso">
+                    <input type="radio" id="type-ingreso" name="tipo" value="ingreso" />
+                    <label for="type-ingreso">Ingreso</label>
+                  </div>
+                </div>
+              </fieldset>
+
+              <div class="form-grid">
+                <div class="field">
+                  <label for="input-fecha">Fecha</label>
+                  <span id="fecha-hint" class="field-hint">Elegí el día; si es de 2027 usa la pestaña de ese mes.</span>
+                  <input
+                    type="date"
+                    id="input-fecha"
+                    name="fecha"
+                    required
+                    aria-describedby="fecha-hint"
+                    data-error="fecha-error"
+                  />
+                  <div id="fecha-error" class="error-msg">
+                    <span role="img" aria-label="Error">⚠</span> Elegí una fecha válida.
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label for="input-monto">Monto (ARS)</label>
+                  <span id="monto-hint" class="field-hint">Podés usar punto o coma decimal.</span>
+                  <div class="amount-input-wrap">
+                    <span class="amount-prefix" aria-hidden="true">$</span>
+                    <input
+                      type="number"
+                      id="input-monto"
+                      name="monto"
+                      inputmode="decimal"
+                      min="0.01"
+                      step="0.01"
+                      required
+                      placeholder="0.00"
+                      aria-describedby="monto-hint"
+                      data-error="monto-error"
+                    />
+                  </div>
+                  <div id="monto-error" class="error-msg">
+                    <span role="img" aria-label="Error">⚠</span> Ingresá un monto mayor a 0.
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label for="input-categoria">Categoría</label>
+                  <span id="categoria-hint" class="field-hint">Leída desde CONFIG!A2:A.</span>
+                  <select
+                    id="input-categoria"
+                    name="categoria"
+                    required
+                    aria-describedby="categoria-hint"
+                    data-error="categoria-error"
+                  >
+                    <option value="">Seleccioná una categoría…</option>
+                  </select>
+                  <div id="categoria-error" class="error-msg">
+                    <span role="img" aria-label="Error">⚠</span> Seleccioná una categoría.
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label for="input-detalle">Detalle</label>
+                  <span id="detalle-hint" class="field-hint">Ej: Carrefour, Farmacia, Peluquería.</span>
+                  <input
+                    type="text"
+                    id="input-detalle"
+                    name="detalle"
+                    list="detalle-suggestions"
+                    required
+                    maxlength="120"
+                    placeholder="Descripción corta"
+                    aria-describedby="detalle-hint"
+                    data-error="detalle-error"
+                  />
+                  <div id="detalle-error" class="error-msg">
+                    <span role="img" aria-label="Error">⚠</span> Escribí un detalle breve.
+                  </div>
+                  <datalist id="detalle-suggestions"></datalist>
+                </div>
+
+                <div class="field span-full">
+                  <fieldset class="methods-fieldset">
+                    <legend id="methods-legend" class="field-legend">Medio de Pago</legend>
+                    <div id="methods-pills" class="methods-pills"></div>
+                    <div id="metodo-error" class="error-msg">
+                      <span role="img" aria-label="Error">⚠</span> Elegí un medio de pago.
+                    </div>
+                  </fieldset>
+                </div>
+              </div>
+
+              <div class="form-actions">
+                <button type="submit" id="btn-submit-movement" class="btn-primary">
+                  Revisar y cargar
+                </button>
+                <button type="reset" id="btn-reset-form" class="btn-secondary">
+                  Limpiar
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <div class="panel-card fixed-card">
+            <div class="section-head">
+              <h2 class="section-title">Gastos fijos rápidos</h2>
+              <p class="section-hint">Tocá para precargar el formulario desde <code>CONFIG</code></p>
+            </div>
+            <div id="fixed-chips" class="fixed-chips">
+              <p class="empty-state">Cargando gastos fijos…</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Vista 2: Movimientos -->
+        <section id="view-movimientos" hidden aria-labelledby="movimientos-heading">
+          <div class="panel-card">
+            <div class="section-head">
+              <h2 id="movimientos-heading" class="section-title">Movimientos del mes</h2>
+              <p id="movimientos-subtitle" class="section-hint">Mostrando del más reciente al más antiguo</p>
+            </div>
+            <div id="movimientos-container">
+              <p class="empty-state">No hay movimientos cargados en este mes todavía.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Vista 3: Cuotas 2027 -->
+        <section id="view-cuotas" hidden aria-labelledby="cuotas-heading">
+          <div class="panel-card">
+            <div class="section-head">
+              <h2 id="cuotas-heading" class="section-title">Cuotas 2027</h2>
+              <p class="section-hint">Pestaña <code>CUOTAS 2027</code></p>
+            </div>
+
+            <div class="filter-bar">
+              <div class="filter-group" role="group" aria-label="Filtrar cuotas por estado">
+                <button type="button" class="filter-btn" data-cuota-filter="Pendiente" aria-pressed="true">
+                  Pendientes
+                </button>
+                <button type="button" class="filter-btn" data-cuota-filter="Pagado" aria-pressed="false">
+                  Pagadas
+                </button>
+                <button type="button" class="filter-btn" data-cuota-filter="Todas" aria-pressed="false">
+                  Todas
+                </button>
+              </div>
+              <p class="cuotas-summary">
+                Pendiente total: <strong id="cuotas-pending-total">—</strong>
+              </p>
+            </div>
+
+            <div id="cuotas-container">
+              <p class="empty-state">Sin datos de cuotas cargados.</p>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="app-footer">
+      Finanzas 2027 · Datos en vivo desde Google Sheets · Sin servidores intermedios ni almacenamiento de tokens.
+    </footer>
+
+    <!-- Modal de confirmación obligatorio antes de cualquier escritura en Sheets -->
+    <dialog id="confirm-dialog" role="dialog" aria-modal="true" closedby="any" aria-labelledby="confirm-title">
+      <div class="dialog-inner">
+        <h2 id="confirm-title" class="dialog-title">Confirmar escritura</h2>
+        <p id="confirm-desc" class="dialog-desc">
+          Revisá los datos antes de guardarlos en tu planilla.
+        </p>
+        <dl id="confirm-list" class="confirm-list"></dl>
+        <div class="dialog-actions">
+          <button type="button" id="confirm-cancel-btn" class="btn-secondary">Cancelar</button>
+          <button type="button" id="confirm-ok-btn" class="btn-primary">Confirmar y guardar</button>
+        </div>
+      </div>
+    </dialog>
+
+    <!-- Modal de configuración de OAuth Client ID -->
+    <dialog id="settings-dialog" role="dialog" aria-modal="true" closedby="any" aria-labelledby="settings-title">
+      <div class="dialog-inner">
+        <h2 id="settings-title" class="dialog-title">Configuración OAuth</h2>
+        <p class="dialog-desc">
+          El Client ID público conecta esta página con Google Sheets API sin backend. Se guarda
+          localmente solo el identificador público (nunca tu token ni contraseñas).
+        </p>
+
+        <div class="origin-copy-row">
+          <code class="origin-code">https://matiassanso.github.io</code>
+          <button type="button" id="btn-copy-origin-modal" class="btn-small">Copiar origen</button>
+        </div>
+
+        <form id="settings-form" novalidate>
+          <div class="field">
+            <label for="settings-client-id">Google OAuth Client ID</label>
+            <span id="settings-client-id-hint" class="field-hint">
+              Termina en .apps.googleusercontent.com
+            </span>
+            <input
+              type="text"
+              id="settings-client-id"
+              name="clientId"
+              required
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="1234567890-abc.apps.googleusercontent.com"
+              aria-describedby="settings-client-id-hint"
+              data-error="settings-client-id-error"
+            />
+            <div id="settings-client-id-error" class="error-msg">
+              <span role="img" aria-label="Error">⚠</span> Ingresá un Client ID válido terminado en .apps.googleusercontent.com.
+            </div>
+          </div>
+          <div class="dialog-actions" style="margin-top: 1.15rem;">
+            <button type="button" id="settings-close-btn" class="btn-secondary">Cerrar</button>
+            <button type="submit" class="btn-primary">Guardar</button>
+          </div>
+        </form>
+      </div>
+    </dialog>
+
+    <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+    <script type="module" src="./js/app.js"></script>
+  </body>
+</html>
